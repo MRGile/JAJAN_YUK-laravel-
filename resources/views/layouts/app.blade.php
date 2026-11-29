@@ -24,17 +24,17 @@
 
         <div class="sidebar-backdrop" data-sidebar-close></div>
 
-        @include('admin.partials.sidebar')
+        @include('partials.sidebar')
 
         <div class="admin-main">
 
-            @include('admin.partials.header')
+            @include('partials.header')
 
             <main class="dashboard-content" id="main-content">
                 @yield('content')
             </main>
 
-            @include('admin.partials.footer')
+            @include('partials.footer')
 
         </div>
 

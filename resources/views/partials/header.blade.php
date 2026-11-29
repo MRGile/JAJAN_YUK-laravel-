@@ -3,7 +3,7 @@
                 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
                     <div class="container-fluid">
                         <!-- Logo/Brand -->
-                        <a class="navbar-brand d-flex align-items-center" href="./index.html">
+                        <a class="navbar-brand d-flex align-items-center" href="{{route('dashboard')}}">
                             <img src="/assets/images/jajanyuk.png" alt="Logo" height="32" class="d-inline-block align-text-top me-2">
                             <span class="h4 mb-0 fw-bold text-primary-emphasis">JajanYuk</span>
                         </a>

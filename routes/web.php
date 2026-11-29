@@ -31,6 +31,7 @@ Route::delete('/reports/financial/{transaction}', [FinancialReportController::cl
 Route::redirect('/dashboard', '/')->name('ds');
 
 
+
 Route::get('/pelanggan', function () {
     return view('pelanggan.index');
 });
