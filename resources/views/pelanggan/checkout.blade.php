@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Checkout - JajanYuk</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -439,6 +440,7 @@
         items.length > 0 &&
         items.every(item =>
             item &&
+            Number.isSafeInteger(item.productId) &&
             typeof item.name === 'string' &&
             item.name.trim() !== '' &&
             Number.isSafeInteger(item.price) &&
@@ -492,7 +494,7 @@
         document.getElementById('grand-total').textContent = formatRupiah(total);
     }
 
-    document.getElementById('checkout-form').addEventListener('submit', function(event) {
+    document.getElementById('checkout-form').addEventListener('submit', async function(event) {
         event.preventDefault();
 
         if (!validCart) {
@@ -518,14 +520,36 @@
 
         saveCustomerProfile(studentName, studentClass, classDetail);
 
-        let orders = [];
+        const submitButton = this.querySelector('[type="submit"]');
+        submitButton.disabled = true;
         try {
-            orders = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
-            if (!Array.isArray(orders)) orders = [];
-        } catch (error) { orders = []; }
+            const response = await fetch('/pelanggan/pesanan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    tenant_id: cart.tenantId,
+                    customer_name: studentName,
+                    class_name: `${studentClass} ${classDetail}`,
+                    order_source: orderMethod === 'kelas' ? 'class' : 'direct',
+                    note,
+                    items: items.map(item => ({ product_id: item.productId, quantity: item.qty }))
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || Object.values(result.errors || {}).flat()[0] || 'Pesanan tidak dapat disimpan.');
 
-        const order = {
-            id: 'JY-' + Date.now(),
+            let orders = [];
+            try {
+                orders = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
+                if (!Array.isArray(orders)) orders = [];
+            } catch (error) { orders = []; }
+
+            const order = {
+            id: result.id,
             tenantId: cart.tenantId,
             studentName,
             studentClass,
@@ -540,7 +564,7 @@
             total,
             status: 'Menunggu Konfirmasi',
             createdAt: new Date().toISOString()
-        };
+            };
 
         orders.push(order);
 
@@ -548,7 +572,8 @@
             localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
             localStorage.removeItem(CART_KEY);
         } catch (error) {
-            alert('Pesanan gagal disimpan. Silakan coba kembali.');
+            alert(error.message || 'Pesanan gagal disimpan. Silakan coba kembali.');
+            submitButton.disabled = false;
             return;
         }
 

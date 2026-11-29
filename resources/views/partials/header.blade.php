@@ -3,7 +3,7 @@
                 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
                     <div class="container-fluid">
                         <!-- Logo/Brand -->
-                        <a class="navbar-brand d-flex align-items-center" href="{{route('dashboard')}}">
+                        <a class="navbar-brand d-flex align-items-center" href="{{ auth()->user()?->role === 'owner' ? route('owner.dashboard') : route('dashboard') }}">
                             <img src="/assets/images/jajanyuk.png" alt="Logo" height="32" class="d-inline-block align-text-top me-2">
                             <span class="h4 mb-0 fw-bold text-primary-emphasis">JajanYuk</span>
                         </a>
@@ -69,27 +69,6 @@
                                 <i class="bi bi-arrows-fullscreen icon-hover"></i>
                             </button>
 
-                            <!-- Notifications -->
-                            <div class="dropdown me-2">
-                                <button class="btn btn-outline-secondary position-relative"
-                                        type="button"
-                                        data-bs-toggle="dropdown"
-                                        aria-expanded="false">
-                                    <i class="bi bi-bell"></i>
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        3
-                                    </span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><h6 class="dropdown-header">Notifications</h6></li>
-                                    <li><a class="dropdown-item" href="#">New user registered</a></li>
-                                    <li><a class="dropdown-item" href="#">Server status update</a></li>
-                                    <li><a class="dropdown-item" href="#">New message received</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-center" href="#">View all notifications</a></li>
-                                </ul>
-                            </div>
-
                             <!-- User Menu -->
                             <div class="dropdown">
                                 <button class="btn btn-outline-secondary d-flex align-items-center"
@@ -101,14 +80,17 @@
                                          width="24"
                                          height="24"
                                          class="rounded-circle me-2">
-                                    <span class="d-none d-md-inline">John Doe</span>
+                                    <span class="d-none d-md-inline">{{ auth()->user()?->name ?? 'Admin' }}</span>
                                     <i class="bi bi-chevron-down ms-1"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                                    @if (auth()->user()?->role === 'owner')
+                                        <li><a class="dropdown-item" href="{{ route('owner.dashboard') }}#pengaturan-tenant"><i class="bi bi-shop me-2"></i>Pengaturan tenant</a></li>
+                                    @else
+                                        <li><a class="dropdown-item" href="{{ route('admin.profile')}}"><i class="bi bi-person me-2"></i>Profile</a></li>
+                                    @endif
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                                    <li><form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar</button></form></li>
                                 </ul>
                             </div>
                         </div>

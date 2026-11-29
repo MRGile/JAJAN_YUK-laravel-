@@ -320,49 +320,43 @@
 <div class="tenant-banner">
     <div class="tenant-banner-content">
         <div class="tenant-breadcrumb">
-            <a href="/pelanggan">Beranda</a> / Tenant {{ str_pad($tenantId, 2, '0', STR_PAD_LEFT) }}
+            <a href="/pelanggan">Beranda</a> / {{ $tenant->name }}
         </div>
-        <h1>Tenant {{ str_pad($tenantId, 2, '0', STR_PAD_LEFT) }}</h1>
-        <p>Selamat datang! Pilih menu makanan dan minuman favoritmu.</p>
+        <h1>{{ $tenant->name }}</h1>
+        <p>{{ $tenant->is_open ? ($tenant->description ?: 'Pilih menu makanan dan minuman favoritmu.') : 'Tenant sedang tutup. Pesanan belum dapat dibuat.' }}</p>
     </div>
 </div>
 
 <main>
     <div class="section-header">
         <h2 class="section-title">Daftar Menu</h2>
-        <span class="menu-count">6 menu tersedia</span>
+        <span class="menu-count">{{ $products->count() }} menu tersedia</span>
     </div>
 
     <div class="menus-grid">
 
-        @foreach ([
-            ['🍳', 'Nasi Goreng', 15000, 'Nasi goreng spesial dengan telur dan bumbu rempah pilihan'],
-            ['🍜', 'Mie Ayam', 12000, 'Mie ayam kenyal dengan kuah kaldu gurih dan segar'],
-            ['🍗', 'Ayam Geprek', 15000, 'Ayam goreng crispy dengan sambal geprek pedas nikmat'],
-            ['🍚', 'Nasi Ayam', 13000, 'Nasi putih pulen dengan lauk ayam goreng gurih'],
-            ['🧊', 'Es Teh', 4000, 'Teh manis segar dengan es batu yang melimpah'],
-            ['🍊', 'Jus Jeruk', 7000, 'Jus jeruk segar diperas langsung, kaya vitamin C'],
-        ] as $menu)
-
+        @forelse ($products as $product)
             <div class="menu-card">
-                <div class="menu-image">{{ $menu[0] }}</div>
+                <div class="menu-image">@if($product->photo_path)<img src="{{ asset('storage/'.$product->photo_path) }}" alt="{{ $product->name }}" style="width:100%;height:100%;object-fit:cover">@else 🍽️ @endif</div>
 
                 <div class="menu-content">
-                    <h3>{{ $menu[1] }}</h3>
-                    <p class="menu-desc">{{ $menu[3] }}</p>
+                    <h3>{{ $product->name }}</h3>
+                    <p class="menu-desc">{{ $product->description }}</p>
 
                     <div class="menu-footer">
                         <span class="price">
-                            Rp{{ number_format($menu[2], 0, ',', '.') }}
+                            Rp{{ number_format((float)$product->price, 0, ',', '.') }}
                         </span>
 
                         <button
                             type="button"
                             class="btn-add"
+                            @disabled(!$tenant->is_open)
                             onclick="addToCart(
-                                '{{ addslashes($menu[1]) }}',
-                                {{ $menu[2] }},
-                                {{ $tenantId }}
+                                @js($product->name),
+                                {{ (int)$product->price }},
+                                {{ $tenantId }},
+                                {{ $product->id }}
                             )">
                             + Tambah
                         </button>
@@ -370,7 +364,9 @@
                 </div>
             </div>
 
-        @endforeach
+        @empty
+            <div style="grid-column:1/-1;padding:36px 20px;text-align:center;color:var(--text-muted);">Tenant belum memiliki produk yang aktif dan tersedia.</div>
+        @endforelse
 
     </div>
 </main>
@@ -382,7 +378,7 @@
 </div>
 
 <script>
-function addToCart(name, price, tenantId) {
+function addToCart(name, price, tenantId, productId) {
     const key = 'jajanyuk_cart';
 
     let cart = JSON.parse(localStorage.getItem(key)) || {
@@ -399,12 +395,13 @@ function addToCart(name, price, tenantId) {
 
     cart.tenantId = tenantId;
 
-    const existing = cart.items.find(item => item.name === name);
+    const existing = cart.items.find(item => Number(item.productId) === productId);
 
     if (existing) {
         existing.qty++;
     } else {
         cart.items.push({
+            productId: productId,
             name: name,
             price: price,
             qty: 1

@@ -565,6 +565,7 @@
 
 <script>
     const currentTenantId = {{ $tenantId }};
+    const serverOrders = @json($orders);
 
     function toggleSidebar() {
         document.getElementById('sidebar').classList.toggle('open');
@@ -583,9 +584,7 @@
     }
 
     function loadDashboard() {
-        const allOrders = JSON.parse(
-            localStorage.getItem('jajanyuk_orders') || '[]'
-        );
+        const allOrders = serverOrders;
 
         const orders = allOrders
             .filter(order => Number(order.tenantId) === currentTenantId)

@@ -510,7 +510,7 @@
         `;
     }
 
-    function loadOrders() {
+    async function loadOrders() {
         let orders = [];
 
         try {
@@ -522,6 +522,17 @@
         } catch (error) {
             orders = [];
         }
+
+        orders = await Promise.all(orders.map(async order => {
+            try {
+                const response = await fetch(`/pelanggan/pesanan/${encodeURIComponent(order.id)}/status`, { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) return order;
+                return { ...order, ...await response.json() };
+            } catch (error) {
+                return order;
+            }
+        }));
+        localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
 
         const container = document.getElementById('order-list');
 

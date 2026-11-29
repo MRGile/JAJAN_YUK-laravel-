@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Laporan Keuangan | Jajanyuk')
-@section('page', 'reports')
+@section('page', 'admin-financial-reports')
 
 @section('content')
 <div class="container-fluid py-3">

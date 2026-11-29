@@ -397,15 +397,6 @@
 <script>
     const CART_KEY = 'jajanyuk_cart';
 
-    const emojiMap = {
-        'Nasi Goreng': '🍳',
-        'Mie Ayam': '🍜',
-        'Ayam Geprek': '🍗',
-        'Nasi Ayam': '🍚',
-        'Es Teh': '🧊',
-        'Jus Jeruk': '🍊',
-    };
-
     function getCart() {
         return JSON.parse(localStorage.getItem(CART_KEY)) || {
             tenantId: null,
@@ -423,7 +414,7 @@
     }
 
     function getEmoji(name) {
-        return emojiMap[name] || '🍽️';
+        return '🍽️';
     }
 
     function renderCart() {

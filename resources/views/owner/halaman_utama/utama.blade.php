@@ -1,379 +1,184 @@
-
 @extends('layouts.app')
 
-@section('title', 'Dashboard | Jajanyuk')
-@section('page', 'dashboard')
+@section('title', 'Dashboard Owner | JajanYuk')
+@section('page', 'owner-dashboard')
 
 @section('content')
-
 <div class="container-fluid p-4">
+    @if (session('success'))
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
 
-    {{-- PAGE HEADER --}}
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <header class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
         <div>
-            <h1 class="h3 mb-1">Dashboard</h1>
-            <p class="text-muted mb-0">Last 30 days · updated 5 minutes ago</p>
+            @if ($tenant->logo_path)
+                <img src="{{ asset('storage/'.$tenant->logo_path) }}" alt="Logo {{ $tenant->name }}" width="52" height="52" class="rounded object-fit-cover mb-2">
+            @endif
+            <p class="text-primary fw-semibold small text-uppercase mb-1">Ruang Owner</p>
+            <h1 class="h3 mb-1">{{ $tenant->name }}</h1>
+            <p class="text-muted mb-0">Ringkasan tenant hari ini, {{ now()->translatedFormat('d F Y') }}</p>
         </div>
-
-        <div class="d-flex gap-2">
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newItemModal">
-                <i class="bi bi-plus-lg me-2"></i>New Item
-            </button>
-
-            <button class="btn btn-outline-secondary" type="button" onclick="location.reload()">
-                <i class="bi bi-arrow-clockwise"></i>
-            </button>
-
-            <button class="btn btn-outline-secondary" type="button">
-                <i class="bi bi-download"></i>
-            </button>
-
-            <button class="btn btn-outline-secondary" type="button">
-                <i class="bi bi-gear"></i>
-            </button>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill {{ $tenant->is_open ? 'text-bg-success' : 'text-bg-secondary' }} px-3 py-2">
+                <i class="bi bi-{{ $tenant->is_open ? 'shop-window' : 'door-closed' }} me-1" aria-hidden="true"></i>
+                {{ $tenant->is_open ? 'Tenant buka' : 'Tenant tutup' }}
+            </span>
+            <a class="btn btn-outline-primary" href="#pengaturan-tenant">
+                <i class="bi bi-sliders me-1" aria-hidden="true"></i> Pengaturan tenant
+            </a>
         </div>
-    </div>
+    </header>
 
-    {{-- STATISTICS --}}
-    <div class="row g-3 mb-4">
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card stats-card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-people"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1">Customers</p>
-                        <h3 class="h5 mb-0">Not tracked</h3>
-                        <small class="text-muted">Customer roles are not stored yet</small>
-                    </div>
-                </div>
-            </div>
+    <section class="row g-3 mb-4" aria-label="Ringkasan hari ini">
+        <div class="col-sm-6 col-xl">
+            <article class="card stats-card h-100"><div class="card-body">
+                <p class="h6 text-muted">Pesanan hari ini</p>
+                <div class="h3">{{ number_format($todayTransactionCount, 0, ',', '.') }}</div>
+                <small class="text-muted">Semua status</small>
+            </div></article>
         </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card stats-card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-graph-up"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1">Revenue</p>
-                        <h3 class="h5 mb-0">Not available</h3>
-                        <small class="text-muted">Sales records are not configured</small>
-                    </div>
-                </div>
-            </div>
+        <div class="col-sm-6 col-xl">
+            <article class="card stats-card h-100"><div class="card-body">
+                <p class="h6 text-muted">Pendapatan hari ini</p>
+                <div class="h3">Rp{{ number_format((float) $todayRevenue, 0, ',', '.') }}</div>
+                <small class="text-muted">Pesanan selesai / dibayar</small>
+            </div></article>
         </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card stats-card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-bag-check"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1">Total Tenants</p>
-                        <h3 class="mb-0">{{ $tenantCount }}</h3>
-                    </div>
-                </div>
-            </div>
+        <div class="col-sm-6 col-xl">
+            <article class="card stats-card h-100"><div class="card-body">
+                <p class="h6 text-muted">Produk aktif</p>
+                <div class="h3">{{ number_format($activeProducts, 0, ',', '.') }}</div>
+                <small class="text-muted">Menu yang ditampilkan</small>
+            </div></article>
         </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card stats-card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon bg-info bg-opacity-10 text-info">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1">Cashiers</p>
-                        <h3 class="h5 mb-0">Not tracked</h3>
-                        <small class="text-muted">Cashier roles are not stored yet</small>
-                    </div>
-                </div>
-            </div>
+        <div class="col-sm-6 col-xl">
+            <article class="card stats-card h-100"><div class="card-body">
+                <p class="h6 text-muted">Produk habis</p>
+                <div class="h3">{{ number_format($soldOutProducts, 0, ',', '.') }}</div>
+                <small class="text-muted">Stok mencapai nol</small>
+            </div></article>
         </div>
+        <div class="col-sm-6 col-xl">
+            <article class="card stats-card h-100"><div class="card-body">
+                <p class="h6 text-muted">Pesanan diproses</p>
+                <div class="h3">{{ number_format($processingOrders, 0, ',', '.') }}</div>
+                <small class="text-muted">Menunggu atau dikerjakan</small>
+            </div></article>
+        </div>
+    </section>
 
-    </div>
-
-    {{-- REVENUE AND ACTIVITY --}}
-    <div class="row g-4 mb-4">
-
-        <div class="col-lg-8">
-            <div class="card h-100">
+    <section class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <article class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">Tenant Revenue</h5>
-
+                    <h2 class="card-title">Pendapatan 7 hari terakhir</h2>
+                    <span class="small text-muted">Pesanan selesai / dibayar</span>
                 </div>
-                <div class="card-body d-flex align-items-center" style="min-height: 320px;">
-                    <div class="d-flex align-items-start gap-3 text-muted">
-                        <i class="bi bi-bar-chart-line fs-3" aria-hidden="true"></i>
-                        <div><p class="fw-semibold mb-1">Revenue data is not available yet</p><p class="small mb-0">Sales records are not configured for tenant reporting.</p></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Owner Tenant</h5>
-                </div>
-
                 <div class="card-body">
-                    <div class="activity-feed">
-                        @php
-                            $activities = [
-                                ['person-plus', 'New user registered', 'Priya Raman · Engineering · 2 minutes ago'],
-                                ['bag-check', 'Order #1234 completed', 'Shipped to Rotterdam · 5 minutes ago'],
-                                ['box-arrow-in-right', 'Sign-in from a new device', 'Jane Smith · Chrome · 12 minutes ago'],
-                                ['file-earmark-text', 'Monthly revenue report exported', 'CSV · 4,812 rows · 24 minutes ago'],
-                                ['currency-dollar', 'Payment received', 'Invoice INV-2098 · 40 minutes ago'],
-                                ['exclamation-triangle', 'Server maintenance scheduled', 'Sunday · 1 hour ago'],
-                            ];
-                        @endphp
-
-                        @foreach ($activities as $activity)
-                            <div class="activity-item d-flex gap-3 mb-3">
-                                <div class="activity-icon">
-                                    <i class="bi bi-{{ $activity[0] }}"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p class="mb-1 fw-semibold">{{ $activity[1] }}</p>
-                                    <small class="text-muted">{{ $activity[2] }}</small>
-                                </div>
+                    <div class="d-flex align-items-end gap-2 gap-md-3" style="height: 220px" role="img" aria-label="Grafik pemasukan tujuh hari terakhir">
+                        @foreach ($salesChart as $day)
+                            @php($barHeight = $day['amount'] > 0 ? max(8, ($day['amount'] / $maxRevenue) * 160) : 4)
+                            <div class="d-flex flex-column align-items-center justify-content-end flex-fill h-100">
+                                <span class="small text-muted text-truncate w-100 text-center" title="Rp{{ number_format($day['amount'], 0, ',', '.') }}">
+                                    {{ $day['amount'] > 0 ? 'Rp'.number_format($day['amount'] / 1000, 0, ',', '.').'k' : '' }}
+                                </span>
+                                <div class="w-100 rounded-top bg-primary" style="height: {{ $barHeight }}px; opacity: .{{ $day['amount'] > 0 ? '85' : '20' }}" aria-hidden="true"></div>
+                                <span class="small text-muted mt-2">{{ ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][\Carbon\Carbon::parse($day['date'])->dayOfWeek] }}</span>
                             </div>
                         @endforeach
                     </div>
                 </div>
-            </div>
+            </article>
         </div>
-
-    </div>
-
-    {{-- ADDITIONAL CHARTS --}}
-    <div class="row g-4 mb-4">
-
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">User Growth (Last 7 Days)</h5>
-                </div>
+        <div class="col-xl-4">
+            <article class="card h-100">
+                <div class="card-header"><h2 class="card-title">Ketersediaan data</h2></div>
                 <div class="card-body">
-                    <div id="userGrowthChart" style="min-height:280px;"></div>
+                    <p class="mb-3">Akses cepat ke pekerjaan harian tenant.</p>
+                    <ul class="list-unstyled mb-0 d-grid gap-3">
+                        <li class="d-flex gap-2"><i class="bi bi-box text-muted" aria-hidden="true"></i><a href="{{ route('owner.products') }}">Kelola produk dan stok</a></li>
+                        <li class="d-flex gap-2"><i class="bi bi-tags text-muted" aria-hidden="true"></i><a href="{{ route('owner.categories') }}">Atur kategori produk</a></li>
+                        <li class="d-flex gap-2"><i class="bi bi-receipt text-muted" aria-hidden="true"></i><a href="{{ route('owner.orders') }}">Tinjau pesanan masuk</a></li>
+                        <li class="d-flex gap-2"><i class="bi bi-people text-muted" aria-hidden="true"></i><a href="{{ route('owner.cashiers') }}">Lihat {{ number_format($cashierCount, 0, ',', '.') }} kasir tenant</a></li>
+                        <li class="d-flex gap-2"><i class="bi bi-graph-up text-muted" aria-hidden="true"></i><a href="{{ route('owner.reports') }}">Buka laporan penjualan</a></li>
+                    </ul>
                 </div>
-            </div>
+            </article>
         </div>
+    </section>
 
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Orders by Category</h5>
+    <section class="row g-4">
+        <div class="col-xl-7">
+            <article class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="card-title">Pesanan terbaru</h2>
+                    <span class="small text-muted">Tenant ini saja</span>
                 </div>
-                <div class="card-body">
-                    <div id="orderStatusChart" style="min-height:280px;"></div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- ORDERS AND STORAGE --}}
-    <div class="row g-4 mb-4">
-
-        <div class="col-lg-8">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Recent Orders</h5>
-                </div>
-
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">Waktu</th><th scope="col">Pesanan / pemesan</th><th scope="col">Status</th><th scope="col" class="text-end">Total</th></tr></thead>
+                        <tbody>
+                            @forelse ($recentActivity as $activity)
                                 <tr>
-                                    <th>Order ID</th>
-                                    <th>Customer</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                    <th>Date</th>
+                                    <td class="text-nowrap">{{ $activity->created_at->format('d M, H:i') }}</td>
+                                    <td><a href="{{ route('owner.orders.show', $activity) }}">{{ $activity->order_number }}</a><div class="small text-muted">{{ $activity->student?->name ?? 'Pesanan langsung' }}</div></td>
+                                    <td>{{ ['pending'=>'Menunggu','processing'=>'Diproses','ready'=>'Siap','completed'=>'Selesai','cancelled'=>'Dibatalkan'][$activity->status] ?? ucfirst($activity->status) }}</td>
+                                    <td class="text-end text-nowrap">Rp{{ number_format((float) $activity->total, 0, ',', '.') }}</td>
                                 </tr>
-                            </thead>
-                            <tbody id="recent-orders-table">
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">
-                                        No order data available
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                            @empty
+                                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada pesanan untuk tenant ini.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            </article>
         </div>
 
-        <div class="col-lg-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Storage Status</h5>
-                </div>
+        <div class="col-xl-5" id="pengaturan-tenant">
+            <article class="card h-100">
+                <div class="card-header"><h2 class="card-title">Pengaturan tenant</h2></div>
                 <div class="card-body">
-                    <div id="storageStatusChart"></div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- SALES LOCATION --}}
-    {{-- <div class="row g-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Sales by Location</h5>
-                </div>
-                <div class="card-body">
-                    <div id="salesByLocationChart" style="min-height:400px;width:100%;"></div>
-                </div>
-            </div>
-        </div>
-    </div> --}}
-
-</div>
-
-{{-- ICON DEMO MODAL --}}
-<div class="modal fade" id="iconDemoModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Icon System Demo</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row g-3">
-                    @foreach ([
-                        ['speedometer2', 'Dashboard'],
-                        ['people', 'Users'],
-                        ['graph-up', 'Analytics'],
-                        ['gear', 'Settings'],
-                    ] as $icon)
-                        <div class="col-md-3 text-center">
-                            <div class="p-3 border rounded">
-                                <i class="bi bi-{{ $icon[0] }} fs-2"></i>
-                                <p class="mb-0">{{ $icon[1] }}</p>
-                            </div>
+                    <form method="POST" action="{{ route('owner.tenant.update') }}" enctype="multipart/form-data">
+                        @csrf
+                        @method('PUT')
+                        <div class="mb-3">
+                            <label for="tenant-name" class="form-label">Nama tenant</label>
+                            <input id="tenant-name" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $tenant->name) }}" required maxlength="120">
+                            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                    @endforeach
+                        <div class="mb-3">
+                            <label for="tenant-description" class="form-label">Deskripsi</label>
+                            <textarea id="tenant-description" name="description" class="form-control @error('description') is-invalid @enderror" rows="3" maxlength="2000">{{ old('description', $tenant->description) }}</textarea>
+                            @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label for="tenant-contact" class="form-label">Kontak tenant</label>
+                            <input id="tenant-contact" name="contact_phone" type="tel" class="form-control @error('contact_phone') is-invalid @enderror" value="{{ old('contact_phone', $tenant->contact_phone) }}" maxlength="30" autocomplete="tel">
+                            @error('contact_phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6"><label for="opening-time" class="form-label">Buka</label><input id="opening-time" type="time" name="opening_time" class="form-control" value="{{ old('opening_time', $tenant->opening_time ? substr($tenant->opening_time, 0, 5) : '') }}"></div>
+                            <div class="col-6"><label for="closing-time" class="form-label">Tutup</label><input id="closing-time" type="time" name="closing_time" class="form-control" value="{{ old('closing_time', $tenant->closing_time ? substr($tenant->closing_time, 0, 5) : '') }}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tenant-logo" class="form-label">Logo tenant</label>
+                            <input id="tenant-logo" type="file" name="logo" accept="image/*" class="form-control @error('logo') is-invalid @enderror">
+                            @error('logo')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">PNG, JPG, atau gambar web · maksimal 2 MB.</div>
+                        </div>
+                        <div class="form-check form-switch mb-4">
+                            <input type="hidden" name="is_open" value="0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="tenant-open" name="is_open" value="1" @checked(old('is_open', $tenant->is_open))>
+                            <label class="form-check-label" for="tenant-open">Tenant sedang buka</label>
+                        </div>
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Simpan pengaturan</button>
+                    </form>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
+            </article>
         </div>
-    </div>
+    </section>
 </div>
-
-{{-- QUICK ADD MODAL --}}
-<div class="modal fade" id="newItemModal" tabindex="-1"
-     aria-labelledby="newItemModalLabel" aria-hidden="true">
-
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" x-data="quickAddForm()">
-
-            <div class="modal-header">
-                <h5 class="modal-title" id="newItemModalLabel">
-                    <i class="bi bi-plus-circle text-primary me-2"></i>
-                    Quick Add
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body">
-
-                <p class="text-muted small mb-4">
-                    Create a new item quickly from the dashboard.
-                </p>
-
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">What would you like to add?</label>
-
-                    <div class="btn-group w-100">
-                        <button type="button" class="btn btn-outline-primary"
-                                :class="{active: itemType === 'task'}"
-                                @click="itemType = 'task'">Task</button>
-
-                        <button type="button" class="btn btn-outline-success"
-                                :class="{active: itemType === 'note'}"
-                                @click="itemType = 'note'">Note</button>
-
-                        <button type="button" class="btn btn-outline-info"
-                                :class="{active: itemType === 'event'}"
-                                @click="itemType = 'event'">Event</button>
-
-                        <button type="button" class="btn btn-outline-warning"
-                                :class="{active: itemType === 'reminder'}"
-                                @click="itemType = 'reminder'">Reminder</button>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label for="itemTitle" class="form-label">Title</label>
-                    <input type="text" class="form-control"
-                           id="itemTitle" x-model="title"
-                           placeholder="Enter a title...">
-                </div>
-
-                <div class="mb-3">
-                    <label for="itemDescription" class="form-label">Description</label>
-                    <textarea class="form-control" id="itemDescription"
-                              rows="3" x-model="description"
-                              placeholder="Add some details..."></textarea>
-                </div>
-
-                <div class="mb-3" x-show="itemType === 'task'">
-                    <label class="form-label">Priority</label>
-                    <select class="form-select" x-model="priority">
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                    </select>
-                </div>
-
-                <div class="mb-3" x-show="itemType === 'event' || itemType === 'reminder'">
-                    <label for="itemDate" class="form-label">Date & Time</label>
-                    <input type="datetime-local" class="form-control"
-                           id="itemDate" x-model="dateTime">
-                </div>
-
-                <div class="mb-3" x-show="itemType === 'task'">
-                    <label for="assignTo" class="form-label">Assign to</label>
-                    <select class="form-select" id="assignTo" x-model="assignee">
-                        <option value="">Select team member...</option>
-                        <option value="john">John Doe</option>
-                        <option value="jane">Jane Smith</option>
-                        <option value="mike">Mike Johnson</option>
-                        <option value="sarah">Sarah Williams</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light"
-                        data-bs-dismiss="modal">Cancel</button>
-
-                <button type="button" class="btn btn-primary"
-                        @click="saveItem()"
-                        data-bs-dismiss="modal">
-                    <i class="bi bi-check-lg me-1"></i>
-                    Create Item
-                </button>
-            </div>
-
-        </div>
-    </div>
-</div>
-
 @endsection

@@ -583,24 +583,24 @@
     <div class="hero-content">
         <div class="hero-badge">🍽️ Sistem Kantin Sekolah Digital</div>
         <h1>Pesan Makanan<br><span>Tanpa Antre!</span></h1>
-        <p>Temukan makanan dan minuman favoritmu dari 4 tenant terbaik kantin sekolah. Cepat, mudah, dan praktis.</p>
+        <p>Temukan menu yang tersedia dari tenant kantin sekolah.</p>
 
         <form class="hero-search" action="/pelanggan/cari" method="GET">
             <input
                 type="search"
                 name="q"
-                placeholder="Cari nasi goreng, mie ayam, es teh..."
+                placeholder="Cari nama produk atau deskripsi..."
             >
             <button type="submit" class="btn-search">🔍 Cari Menu</button>
         </form>
 
         <div class="hero-stats">
             <div class="stat">
-                <span class="stat-number">4</span>
+                <span class="stat-number">{{ $tenantCount }}</span>
                 <span class="stat-label">Tenant Aktif</span>
             </div>
             <div class="stat">
-                <span class="stat-number">20+</span>
+                <span class="stat-number">{{ $productCount }}</span>
                 <span class="stat-label">Menu Tersedia</span>
             </div>
             <div class="stat">
@@ -622,20 +622,16 @@
         </div>
 
         <div class="tenants-grid">
-            @foreach ([
-                ['🍛', 'Nasi & Lauk', 'Menu nasi lengkap dan lezat'],
-                ['🍜', 'Mie & Bakso', 'Mie dan bakso hangat segar'],
-                ['🥤', 'Minuman Segar', 'Berbagai minuman dingin & hangat'],
-                ['🍗', 'Ayam & Gorengan', 'Ayam geprek & aneka gorengan'],
-            ] as $i => $tenant)
-                @php $id = $i + 1; @endphp
-                <a href="{{ url('/pelanggan/tenant/' . $id) }}" class="tenant-card">
-                    <div class="tenant-icon">{{ $tenant[0] }}</div>
-                    <h3>Tenant {{ str_pad($id, 2, '0', STR_PAD_LEFT) }}</h3>
-                    <p>{{ $tenant[2] }}</p>
+            @forelse ($tenants as $tenant)
+                <a href="{{ url('/pelanggan/tenant/' . $tenant->id) }}" class="tenant-card">
+                    <div class="tenant-icon">🏪</div>
+                    <h3>{{ $tenant->name }}</h3>
+                    <p>{{ $tenant->description ?: number_format($tenant->available_products_count) . ' produk tersedia' }}</p>
                     <span class="tenant-link">Lihat menu →</span>
                 </a>
-            @endforeach
+            @empty
+                <p class="text-muted">Belum ada tenant yang buka.</p>
+            @endforelse
         </div>
     </section>
 
@@ -643,39 +639,39 @@
     <section id="menu">
         <div class="section-header">
             <div>
-                <h2 class="section-title">Menu Populer</h2>
-                <p class="section-subtitle">Menu favorit yang paling banyak dipesan</p>
+                <h2 class="section-title">Menu Tersedia</h2>
+                <p class="section-subtitle">Produk aktif dari tenant yang sedang buka</p>
             </div>
             <a href="/pelanggan/cari" class="see-all">Lihat Semua →</a>
         </div>
 
         <div class="menus-grid">
-            @foreach ([
-                ['🍳', 'Nasi Goreng', 15000, 'Tenant 01', 'Terlaris'],
-                ['🍜', 'Mie Ayam', 12000, 'Tenant 02', null],
-                ['🍗', 'Ayam Geprek', 15000, 'Tenant 04', 'Favorit'],
-            ] as $menu)
+            @forelse ($products as $product)
                 <div class="menu-card">
                     <div class="menu-image">
-                        <span style="font-size:52px;">{{ $menu[0] }}</span>
-                        @if($menu[4])
-                            <span class="menu-badge">{{ $menu[4] }}</span>
+                        @if($product->photo_path)
+                            <img src="{{ asset('storage/'.$product->photo_path) }}" alt="{{ $product->name }}" style="width:100%;height:100%;object-fit:cover">
+                        @else
+                            <span style="font-size:52px;">🍽️</span>
+                        @endif
+                        @if($product->sold_quantity > 0)
+                            <span class="menu-badge">Terlaris</span>
                         @endif
                     </div>
 
                     <div class="menu-info">
-                        <h3>{{ $menu[1] }}</h3>
-                        <p class="menu-tenant">{{ $menu[3] }}</p>
+                        <h3>{{ $product->name }}</h3>
+                        <p class="menu-tenant">{{ $product->tenant->name }}</p>
 
                         <div class="menu-bottom">
-                            <span class="price">Rp{{ number_format($menu[2], 0, ',', '.') }}</span>
-                            <button class="btn-add" type="button" onclick="quickAdd('{{ addslashes($menu[1]) }}', {{ $menu[2] }})">
-                                + Tambah
-                            </button>
+                            <span class="price">Rp{{ number_format((float)$product->price, 0, ',', '.') }}</span>
+                            <a class="btn-add" href="{{ url('/pelanggan/tenant/'.$product->tenant_id) }}">Lihat tenant</a>
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <p class="text-muted">Belum ada produk aktif yang tersedia.</p>
+            @endforelse
         </div>
     </section>
 </main>
@@ -698,12 +694,6 @@
             nav.classList.remove('open');
         }
     });
-
-    // Quick add from homepage - redirect to tenant page
-    function quickAdd(name, price) {
-        // Redirect ke halaman tenant terkait untuk add to cart
-        window.location.href = '/pelanggan/tenant/1';
-    }
 
     // Update cart badge
     function updateCartBadge() {

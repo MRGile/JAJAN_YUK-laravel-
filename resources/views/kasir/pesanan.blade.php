@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Kelola Pesanan Tenant {{ $tenantId }} - JajanYuk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -601,6 +602,7 @@
 
 <script>
     const currentTenantId = {{ $tenantId }};
+    let serverOrders = @json($orders);
     let currentFilter = 'all';
 
     function toggleSidebar() {
@@ -627,9 +629,7 @@
     }
 
     function loadOrders() {
-        const allOrders = JSON.parse(
-            localStorage.getItem('jajanyuk_orders') || '[]'
-        );
+        const allOrders = serverOrders;
         let orders = allOrders.filter(order =>
             Number(order.tenantId) === currentTenantId
         );
@@ -752,10 +752,8 @@
         })[char]);
     }
 
-    function updateStatus(index, status) {
-        const allOrders = JSON.parse(
-            localStorage.getItem('jajanyuk_orders') || '[]'
-        );
+    async function updateStatus(index, status) {
+        const allOrders = serverOrders;
         let filteredOrders = allOrders.filter(order =>
             Number(order.tenantId) === currentTenantId
         );
@@ -767,18 +765,23 @@
         const selectedOrder = filteredOrders[index];
         if (!selectedOrder) return;
 
-        const orderIndex = allOrders.findIndex(order =>
-            order.id === selectedOrder.id
-        );
-        if (orderIndex === -1) return;
-
-        allOrders[orderIndex].status = status;
-        localStorage.setItem(
-            'jajanyuk_orders',
-            JSON.stringify(allOrders)
-        );
-
-        loadOrders();
+        try {
+            const response = await fetch(`/kasir/pesanan/${currentTenantId}/${selectedOrder.databaseId}/status`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ status })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Status pesanan gagal diperbarui.');
+            selectedOrder.status = result.status;
+            loadOrders();
+        } catch (error) {
+            alert(error.message || 'Status pesanan gagal diperbarui.');
+        }
     }
 
     loadOrders();

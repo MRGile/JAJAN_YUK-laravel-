@@ -2,6 +2,26 @@
                 <div class="sidebar-content">
                     <nav class="sidebar-nav">
                         <ul class="nav flex-column">
+                            @if (auth()->user()?->role === 'owner')
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}" href="{{ route('owner.dashboard') }}">
+                                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                                    <span>Dashboard tenant</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('owner.dashboard') }}#pengaturan-tenant">
+                                    <i class="bi bi-sliders" aria-hidden="true"></i>
+                                    <span>Pengaturan tenant</span>
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.products*') ? 'active' : '' }}" href="{{ route('owner.products') }}"><i class="bi bi-box" aria-hidden="true"></i><span>Produk</span></a></li>
+                            <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.categories*') ? 'active' : '' }}" href="{{ route('owner.categories') }}"><i class="bi bi-tags" aria-hidden="true"></i><span>Kategori</span></a></li>
+                            <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.orders*') ? 'active' : '' }}" href="{{ route('owner.orders') }}"><i class="bi bi-receipt" aria-hidden="true"></i><span>Pesanan</span></a></li>
+                            <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.reports') ? 'active' : '' }}" href="{{ route('owner.reports') }}"><i class="bi bi-graph-up" aria-hidden="true"></i><span>Laporan</span></a></li>
+                            <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.transactions') ? 'active' : '' }}" href="{{ route('owner.transactions') }}"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Riwayat transaksi</span></a></li>
+                            <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.cashiers') ? 'active' : '' }}" href="{{ route('owner.cashiers') }}"><i class="bi bi-people" aria-hidden="true"></i><span>Kasir</span></a></li>
+                            @else
                             <li class="nav-item">
                                 <a class="nav-link" href="{{route('ds')}}">
                                     <i class="bi bi-speedometer2"></i>
@@ -37,6 +57,13 @@
                                 <a class="nav-link" href="{{ route('tenants.index') }}">
                                     <i class="bi bi-shop"></i>
                                     <span>Tenants</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
+                                href="{{ route('admin.orders.index') }}">
+                                    <i class="bi bi-bag-check"></i>
+                                    <span>Orders</span>
                                 </a>
                             </li>
                             {{-- <li class="nav-item">
@@ -119,7 +146,8 @@
                                 </div>
                             </li> --}}
                             <li class="nav-item">
-                                <a class="nav-link active" href="{{ route('reports.financial')}}">
+                                <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"
+                                href="{{ route('reports.financial') }}">
                                     <i class="bi bi-file-earmark-text"></i>
                                     <span>Reports</span>
                                 </a>
@@ -229,6 +257,7 @@
                                     <span>Help & Support</span>
                                 </a>
                             </li> --}}
+                            @endif
                         </ul>
                     </nav>
                 </div>

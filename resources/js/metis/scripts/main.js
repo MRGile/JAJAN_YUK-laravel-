@@ -15,7 +15,6 @@ import {
 
 // Import our custom modules
 import { ThemeManager } from './utils/theme-manager.js';
-import { DashboardManager } from './components/dashboard.js';
 import { NotificationManager } from './utils/notifications.js';
 import { SidebarManager } from './components/sidebar.js';
 import { iconManager } from './utils/icon-manager.js';
@@ -137,65 +136,14 @@ class AdminApp {
     const currentPage = document.body.dataset.page;
 
     switch (currentPage) {
-      case 'dashboard':
-        this.components.set('dashboard', new DashboardManager());
-        break;
       case 'users':
         await this.initUsersPage();
         break;
       case 'tenants':
         await this.initTenantsPage();
         break;
-      case 'analytics':
-        await this.initAnalyticsPage();
-        break;
-      case 'forms':
-        await this.initFormsPage();
-        break;
-      case 'products':
-        await this.initProductsPage();
-        break;
-      case 'orders':
-        await this.initOrdersPage();
-        break;
-      case 'reports':
-        await this.initReportsPage();
-        break;
-      case 'messages':
-        await this.initMessagesPage();
-        break;
-      case 'calendar':
-        await this.initCalendarPage();
-        break;
-      case 'settings':
-        await this.initSettingsPage();
-        break;
-      case 'security':
-        await this.initSecurityPage();
-        break;
-      case 'files':
-        await this.initFilesPage();
-        break;
-      case 'help':
-        await this.initHelpPage();
-        break;
-      case 'elements':
-        await this.initElementsPage();
-        break;
-      // Add more page-specific initializations here
       default:
-        console.log('Page-specific components loading complete');
-    }
-  }
-
-  // Initialize forms page
-  async initFormsPage() {
-    try {
-      // Dynamically load the forms component script (it self-registers with Alpine)
-      await import('./components/forms.js');
-      console.log('📝 Forms page script loaded successfully');
-    } catch (error) {
-      console.warn('Forms components not available:', error);
+        break;
     }
   }
 
@@ -216,104 +164,6 @@ class AdminApp {
     }
   }
 
-  async initAnalyticsPage() {
-    try {
-      await import('./components/analytics.js');
-      console.log('📊 Analytics page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load analytics page script:', error);
-    }
-  }
-
-  async initProductsPage() {
-    try {
-      await import('./components/products.js');
-      console.log('📦 Products page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load products page script:', error);
-    }
-  }
-
-  async initOrdersPage() {
-    try {
-      await import('./components/orders.js');
-      console.log('🛒 Orders page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load orders page script:', error);
-    }
-  }
-
-  async initReportsPage() {
-    try {
-      await import('./components/reports.js');
-      console.log('📊 Reports page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load reports page script:', error);
-    }
-  }
-
-  async initMessagesPage() {
-    try {
-      await import('./components/messages.js');
-      console.log('💬 Messages page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load messages page script:', error);
-    }
-  }
-
-  async initCalendarPage() {
-    try {
-      await import('./components/calendar.js');
-      console.log('📅 Calendar page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load calendar page script:', error);
-    }
-  }
-
-  async initSettingsPage() {
-    try {
-      await import('./components/settings.js');
-      console.log('⚙️ Settings page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load settings page script:', error);
-    }
-  }
-
-  async initSecurityPage() {
-    try {
-      await import('./components/security.js');
-      console.log('🔒 Security page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load security page script:', error);
-    }
-  }
-
-  async initFilesPage() {
-    try {
-      await import('./components/files.js');
-      console.log('📁 Files page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load files page script:', error);
-    }
-  }
-
-  async initHelpPage() {
-    try {
-      await import('./components/help.js');
-      console.log('❓ Help page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load help page script:', error);
-    }
-  }
-
-  async initElementsPage() {
-    try {
-      await import('./components/elements.js');
-      console.log('🧩 Elements page script loaded successfully');
-    } catch (error) {
-      console.error('Failed to load elements page script:', error);
-    }
-  }
 
   // Setup global event listeners
   setupEventListeners() {
@@ -462,30 +312,17 @@ class AdminApp {
         }
         
         this.isLoading = true;
-        // Simulate API search
-        await new Promise(resolve => setTimeout(resolve, 300));
-        
         this.results = [
-          { title: 'Dashboard', url: '/', type: 'page' },
-          { title: 'Users', url: '/users', type: 'page' },
-          { title: 'Settings', url: '/settings', type: 'page' },
-          { title: 'Analytics', url: '/analytics', type: 'page' }
+          { title: 'Dashboard', url: '/', type: 'halaman' },
+          { title: 'Pengguna', url: '/user', type: 'halaman' },
+          { title: 'Tenant', url: '/tenants', type: 'halaman' },
+          { title: 'Pesanan', url: '/admin/pesanan', type: 'halaman' },
+          { title: 'Laporan keuangan', url: '/reports/financial', type: 'halaman' }
         ].filter(item => 
           item.title.toLowerCase().includes(this.query.toLowerCase())
         );
         
         this.isLoading = false;
-      }
-    }));
-
-    Alpine.data('statsCounter', (initialValue = 0, increment = 1) => ({
-      value: initialValue,
-      
-      init() {
-        // Auto-increment every 5 seconds
-        setInterval(() => {
-          this.value += Math.floor(Math.random() * increment) + 1;
-        }, 5000);
       }
     }));
 
@@ -503,98 +340,10 @@ class AdminApp {
       }
     }));
 
-    Alpine.data('iconDemo', () => ({
-      getIcon(iconName) {
-        return iconManager.get(iconName);
-      }
-    }));
-
-    // Quick Add Form for Dashboard
-    Alpine.data('quickAddForm', () => ({
-      itemType: 'task',
-      title: '',
-      description: '',
-      priority: 'medium',
-      dateTime: '',
-      assignee: '',
-
-      init() {
-        // Set default date to now
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        this.dateTime = now.toISOString().slice(0, 16);
-      },
-
-      resetForm() {
-        this.itemType = 'task';
-        this.title = '';
-        this.description = '';
-        this.priority = 'medium';
-        this.assignee = '';
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        this.dateTime = now.toISOString().slice(0, 16);
-      },
-
-      saveItem() {
-        if (!this.title.trim()) {
-          window.AdminApp.notificationManager.warning('Please enter a title');
-          return;
-        }
-
-        const item = {
-          type: this.itemType,
-          title: this.title,
-          description: this.description,
-          priority: this.itemType === 'task' ? this.priority : null,
-          dateTime: ['event', 'reminder'].includes(this.itemType) ? this.dateTime : null,
-          assignee: this.itemType === 'task' ? this.assignee : null,
-          createdAt: new Date().toISOString()
-        };
-
-        // In a real app, this would send to an API
-        console.log('New item created:', item);
-
-        // Show success notification with item type
-        const typeLabels = {
-          task: 'Task',
-          note: 'Note',
-          event: 'Event',
-          reminder: 'Reminder'
-        };
-
-        window.AdminApp.notificationManager.success(
-          `${typeLabels[this.itemType]} "${this.title}" created successfully!`
-        );
-
-        // Reset form for next use
-        this.resetForm();
-      }
-    }));
 
     // Start Alpine.js
     Alpine.start();
     window.Alpine = Alpine;
-  }
-
-  // Show demo notifications
-  showDemoNotifications() {
-    setTimeout(() => {
-      this.notificationManager.info('New user registered', {
-        action: {
-          text: 'View',
-          handler: 'window.location.href="/users"'
-        }
-      });
-    }, 3000);
-
-    setTimeout(() => {
-      this.notificationManager.warning('Server maintenance in 10 minutes');
-    }, 6000);
-
-    setTimeout(() => {
-      this.notificationManager.success('Backup completed successfully');
-    }, 9000);
   }
 
   // Cleanup method

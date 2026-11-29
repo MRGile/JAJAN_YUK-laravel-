@@ -363,7 +363,7 @@
                     type="search"
                     name="q"
                     id="search-input"
-                    placeholder="Ketik nama makanan favoritmu (misal: Nasi Goreng, Mie Ayam, Es Teh)..."
+                    placeholder="Ketik nama produk yang ingin dicari..."
                     value="{{ request('q') }}"
                 >
             </div>
@@ -372,102 +372,40 @@
     </div>
 
     <div class="result-bar">
-        <p class="result-info" id="result-info"></p>
+        <p class="result-info">{{ $products->total() }} produk ditemukan{{ $keyword !== '' ? ' untuk “'.$keyword.'”' : '' }}</p>
     </div>
 
-    <div class="menu-grid" id="menu-grid"></div>
-</main>
-
-<script>
-    const menus = [];
-
-    const emojiDict = {
-        'Nasi Goreng': '🍳',
-        'Mie Ayam': '🍜',
-        'Ayam Geprek': '🍗',
-        'Nasi Ayam': '🍚',
-        'Es Teh': '🧊',
-        'Jus Jeruk': '🍊'
-    };
-
-    const menuList = [
-        ['Nasi Goreng', 15000],
-        ['Mie Ayam', 12000],
-        ['Ayam Geprek', 15000],
-        ['Nasi Ayam', 13000],
-        ['Es Teh', 4000],
-        ['Jus Jeruk', 7000]
-    ];
-
-    // Data menu dari empat tenant
-    for (let tenantId = 1; tenantId <= 4; tenantId++) {
-        menuList.forEach(menu => {
-            menus.push({
-                name: menu[0],
-                price: menu[1],
-                tenantId: tenantId
-            });
-        });
-    }
-
-    const formatRupiah = value =>
-        'Rp' + Number(value).toLocaleString('id-ID');
-
-    const escapeHTML = value => {
-        const element = document.createElement('div');
-        element.textContent = String(value);
-        return element.innerHTML;
-    };
-
-    const keyword = new URLSearchParams(window.location.search)
-        .get('q') || '';
-
-    document.getElementById('search-input').value = keyword;
-
-    const filteredMenus = menus.filter(menu =>
-        menu.name.toLowerCase().includes(keyword.trim().toLowerCase())
-    );
-
-    const container = document.getElementById('menu-grid');
-
-    document.getElementById('result-info').innerHTML =
-        keyword.trim()
-            ? `Menemukan <strong>${filteredMenus.length}</strong> menu untuk "<strong>${escapeHTML(keyword)}</strong>"`
-            : `Menampilkan semua menu yang tersedia (<strong>${filteredMenus.length}</strong> pilihan)`;
-
-    if (filteredMenus.length === 0) {
-        container.innerHTML = `
-            <div class="empty-result" style="grid-column: 1 / -1;">
-                <div class="empty-result-icon">🍽️</div>
-                <h3>Menu Tidak Ditemukan</h3>
-                <p>Tidak ada menu yang sesuai dengan kata kunci "<strong>${escapeHTML(keyword)}</strong>".</p>
-                <a href="/pelanggan/cari" class="btn-reset">Lihat Semua Menu</a>
-            </div>
-        `;
-    } else {
-        container.innerHTML = filteredMenus.map(menu => {
-            const emoji = emojiDict[menu.name] || '🍛';
-            return `
-                <div class="menu-card">
-                    <div class="menu-card-img">
-                        <span>${emoji}</span>
-                        <span class="tenant-badge-tag">Tenant ${String(menu.tenantId).padStart(2, '0')}</span>
-                    </div>
-                    <div class="menu-card-body">
-                        <h3>${escapeHTML(menu.name)}</h3>
-                        <p class="tenant-name">Kantin Sekolah • Tenant ${String(menu.tenantId).padStart(2, '0')}</p>
-                        <div class="price-row">
-                            <span class="price">${formatRupiah(menu.price)}</span>
-                            <a href="/pelanggan/tenant/${menu.tenantId}">
-                                Pesan Menu →
-                            </a>
-                        </div>
+    <div class="menu-grid">
+        @forelse($products as $product)
+            <article class="menu-card">
+                <div class="menu-card-img">
+                    @if($product->photo_path)
+                        <img src="{{ asset('storage/'.$product->photo_path) }}" alt="{{ $product->name }}" style="width:100%;height:100%;object-fit:cover">
+                    @else
+                        <span>🍽️</span>
+                    @endif
+                    <span class="tenant-badge-tag">{{ $product->tenant->name }}</span>
+                </div>
+                <div class="menu-card-body">
+                    <h3>{{ $product->name }}</h3>
+                    <p class="tenant-name">{{ $product->description ?: $product->tenant->name }}</p>
+                    <div class="price-row">
+                        <span class="price">Rp{{ number_format((float)$product->price, 0, ',', '.') }}</span>
+                        <a href="{{ url('/pelanggan/tenant/'.$product->tenant_id) }}">Pesan menu →</a>
                     </div>
                 </div>
-            `;
-        }).join('');
-    }
-</script>
+            </article>
+        @empty
+            <div class="empty-result" style="grid-column:1/-1;">
+                <div class="empty-result-icon">🍽️</div>
+                <h3>Produk tidak ditemukan</h3>
+                <p>{{ $keyword !== '' ? 'Tidak ada produk aktif yang cocok dengan pencarian ini.' : 'Belum ada produk aktif yang tersedia.' }}</p>
+                <a href="/pelanggan/cari" class="btn-reset">Lihat semua produk</a>
+            </div>
+        @endforelse
+    </div>
+    <div class="mt-4">{{ $products->links() }}</div>
+</main>
 
 </body>
 </html>

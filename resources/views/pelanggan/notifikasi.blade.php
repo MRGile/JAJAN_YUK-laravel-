@@ -281,10 +281,17 @@
         }
     }
 
-    function loadNotifications() {
-        const orders = JSON.parse(
-            localStorage.getItem('jajanyuk_orders') || '[]'
-        );
+    async function loadNotifications() {
+        let orders = JSON.parse(localStorage.getItem('jajanyuk_orders') || '[]');
+        orders = await Promise.all(orders.map(async order => {
+            try {
+                const response = await fetch(`/pelanggan/pesanan/${encodeURIComponent(order.id)}/status`, { headers: { 'Accept': 'application/json' } });
+                return response.ok ? { ...order, ...await response.json() } : order;
+            } catch (error) {
+                return order;
+            }
+        }));
+        localStorage.setItem('jajanyuk_orders', JSON.stringify(orders));
 
         const container = document.getElementById('notification-list');
 
